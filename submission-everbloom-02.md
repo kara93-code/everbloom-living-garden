@@ -219,4 +219,4 @@ Ekonomi adalah iterasi 7 kali (calibrate.mjs, sekali jalan ~0,15 dtk):
   status page make.fun).
 - Satu baris metadata SUBMIT dikirim SEBAGAI PESAN ke room Spesialis
   Game (3 Des ~01:4x WIB, SEBELUM laporan lengkap) — submission_message_id:
-  **(diisi setelah kirim)**.
+  **93739a72-e119-45c1-91df-3e07cc68a221**.
