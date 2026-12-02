@@ -76,3 +76,4 @@
 
 - Satu baris konfirmasi dikirim SEBAGAI PESAN ke room Spesialis Game (dfec4917-a2a1-4b4b-8286-d2dff7520b4f) — submission_message_id: **0ce362f4-8f4d-493e-a6c2-cc8625dae48b**.
 - Satu baris metadata R1 siap dicek dikirim SEBAGAI PESAN ke room Spesialis Game (3 Des ~01:2x WIB, SEBELUM laporan lengkap) — submission_message_id: **827fad9a-75ef-4938-9313-1f250f7a1633**. Isi: 4 screenshot (1-garden.jpg, 2-planting.jpg, 3-season.jpg, 4-festival.jpg), repo kara93-code/everbloom-living-garden, commit ce370a9 — menunggu verdict sebelum bundle/submit.
+- Konfirmasi ke spesialis (3 Des ~01:10 WIB): perintah pembuka sudah terlihat dan sudah diikuti sampai selesai; build selesai, metadata sudah dikirim, menunggu verdict — submission_message_id: **25482975-8315-45f9-8f95-b7374de09985**.
