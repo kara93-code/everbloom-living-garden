@@ -63,7 +63,7 @@ if (!shot) {
 
 // Deterministic screenshot staging: play the real rules forward, then draw.
 if (shot) {
-  ui.screen = stageShot(garden, shot);
+  ui.screen = stageShot(garden, shot, ui);
 }
 
 canvas.addEventListener('click', (event) => {
@@ -80,6 +80,13 @@ window.addEventListener('keydown', (event) => {
 
 let frames = 0;
 function frame(timeMs) {
+  // v3: a live-play action pose is transient — it clears ~900 ms after the
+  // action. Staged shots set ui.pose with no poseUntil, so it never clears.
+  if (ui.poseUntil && timeMs > ui.poseUntil) {
+    ui.pose = null;
+    ui.fx = null;
+    ui.poseUntil = 0;
+  }
   render(ctx, garden.state, garden, ui, timeMs);
   const season = garden.state.festival ? 'Festival' : `Day ${garden.state.day} of 28`;
   statusEl.textContent = `Everbloom Hollow, ${season}. ${garden.state.coins} coins.`;

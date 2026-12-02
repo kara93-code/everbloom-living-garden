@@ -101,17 +101,32 @@ export function playUntil(garden, day) {
 /**
  * Set `garden` to the named scene and return the screen to draw over it.
  * garden: cover — Spring day 2, the fullest Spring morning (7/12 beds),
- *   Sorrel with can. planting: Spring day 2 — seed bar open, trowel in
- *   hand, one empty bed focused. season: Summer day 13 — 12/12 beds full.
- * festival: the full 28-day campaign, played out — the Festival screen.
+ *   Sorrel HARVESTING a ripe mintleaf (basket raised, sparkles, +7c).
+ * planting: Spring day 2 — seed bar open, Sorrel PLANTING on the empty
+ *   bed 8 (bent over, trowel down, soil flying). season: Summer day 13 —
+ *   12/12 beds full, Sorrel WATERING bed 4 (can tilted, six drops,
+ *   splash rings). festival: the full 28-day campaign, played out.
+ * v3: each scene sets ui.pose / ui.light / ui.fx — presentation only, the
+ * garden state itself is the real played-forward state. `ui` is optional
+ * (the sim never stages a scene); without it only the screen is returned.
  */
-export function stageShot(garden, name) {
+export function stageShot(garden, name, ui = null) {
   const state = garden.state;
+  const set = (pose, light, fx) => {
+    if (!ui) return;
+    ui.pose = pose;
+    ui.light = light;
+    ui.fx = fx;
+  };
   if (name === 'planting') {
     playUntil(garden, 2);
     state.tool = 'trowel';
     state.selectedCrop = 'mintleaf';
     state.focusBed = 8;
+    set('plant', 'morning', [
+      { kind: 'soil', bed: 8 },
+      { kind: 'float', bed: 8, text: 'Planting Mintleaf…', color: '#2e7d32' },
+    ]);
     return SCREEN_PLAY;
   }
   if (name === 'season') {
@@ -119,9 +134,15 @@ export function stageShot(garden, name) {
     // sunberry, tomato and moonflower at mixed stages) AND real progress
     // on the goal line — v8b's tightened economy leaves day 12 at 8/12
     // and day 14 half-harvested. Day 13 is the showcase morning.
+    // Focus bed 4 is a growing sunberry (stage 2, water 70) — the honest
+    // bed to water; beds 1/3/5/7 are already READY and show their labels.
     playUntil(garden, 13);
     state.tool = 'can';
-    state.focusBed = 5;
+    state.focusBed = 4;
+    set('water', 'afternoon', [
+      { kind: 'water', bed: 4 },
+      { kind: 'float', bed: 4, text: 'Watered!', color: '#2f6fb2' },
+    ]);
     return SCREEN_PLAY;
   }
   if (name === 'festival') {
@@ -137,8 +158,15 @@ export function stageShot(garden, name) {
   // the tightened v8b economy. Day 5, the R1 cover day, has only 2 beds
   // planted: the autopilot harvests faster than the thin purse can
   // replant. Staging the honest fullest morning, not an empty garden.
+  // v3: the cover catches the HARVEST moment — focus is the first ripe
+  // bed (mintleaf, Perfect, +7c), Sorrel with the basket raised.
   playUntil(garden, 2);
-  state.tool = 'can';
-  state.focusBed = 5;
+  const readyBed = state.beds.findIndex((b) => b.crop && stageOf(b) === 3);
+  state.tool = 'basket';
+  state.focusBed = readyBed >= 0 ? readyBed : 5;
+  set('harvest', 'dawn', [
+    { kind: 'sparkle', bed: state.focusBed },
+    { kind: 'harvest-float', bed: state.focusBed },
+  ]);
   return SCREEN_PLAY;
 }

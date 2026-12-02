@@ -3,8 +3,8 @@
 // (MORROW'S R1 shipped a buySeed only the autopilot could call; here the
 // player buys with a click on an empty seed card, or with B.)
 import { CROP_BY_ID } from './config.js';
-import { EVENT_BUY, EVENT_DENY, EVENT_HARVEST, EVENT_PLANT, EVENT_SEASON, EVENT_WATER } from './garden.js';
-import { plotPositions, layout, SCREEN_TITLE, SCREEN_PLAY, SCREEN_PLAN, SCREEN_ALMANAC, SCREEN_PAUSE, SCREEN_OVER } from './render.js';
+import { EVENT_BUY, EVENT_DENY, EVENT_HARVEST, EVENT_PLANT, EVENT_SEASON, EVENT_WATER, stageOf } from './garden.js';
+import { plotPositions, layout, harvestPreview, SCREEN_TITLE, SCREEN_PLAY, SCREEN_PLAN, SCREEN_ALMANAC, SCREEN_PAUSE, SCREEN_OVER } from './render.js';
 import { playPlant, playWater, playHarvest, playBuy, playDeny, ensureAudio } from './audio.js';
 
 function inside(x, y, r) {
@@ -40,6 +40,42 @@ export function createInput(state, garden, ui, hooks) {
     soundFor(events);
     if (events !== EVENT_DENY) hooks.save();
     if (state.festival) ui.screen = SCREEN_OVER;
+    // v3 (perbaikan mas #1/#2/#4): the action reads on Sorrel herself — a
+    // transient pose + effect on the bed she just worked, cleared by the
+    // frame loop after ~900 ms. Only on success: a deny keeps no pose.
+    if (events & EVENT_HARVEST) {
+      ui.pose = 'harvest';
+      ui.fx = [
+        { kind: 'sparkle', bed: state.focusBed },
+        { kind: 'float', bed: state.focusBed, text: ui.lastPayout > 0 ? `+${ui.lastPayout}c` : 'Harvested!', color: '#8a5a00' },
+      ];
+      ui.poseUntil = performance.now() + 900;
+    } else if (events & EVENT_PLANT) {
+      ui.pose = 'plant';
+      ui.fx = [
+        { kind: 'soil', bed: state.focusBed },
+        { kind: 'float', bed: state.focusBed, text: `Planting ${CROP_BY_ID[state.selectedCrop].name}…`, color: '#2e7d32' },
+      ];
+      ui.poseUntil = performance.now() + 900;
+    } else if (events & EVENT_WATER) {
+      ui.pose = 'water';
+      ui.fx = [
+        { kind: 'water', bed: state.focusBed },
+        { kind: 'float', bed: state.focusBed, text: 'Watered!', color: '#2f6fb2' },
+      ];
+      ui.poseUntil = performance.now() + 900;
+    }
+  }
+
+  /** Use the current tool on a bed, capturing the harvest payout FIRST —
+   *  the bed is empty after a harvest, so the "+Nc" float must be read
+   *  before the action, from the same live bed. */
+  function useToolAt(bedIdx) {
+    const bed = state.beds[bedIdx];
+    ui.lastPayout = (state.tool === 'basket' && bed && bed.crop && stageOf(bed) === 3)
+      ? harvestPreview(state, bed)
+      : 0;
+    return garden.useTool(bedIdx);
   }
 
   function clickSeed(cropId) {
@@ -127,7 +163,7 @@ export function createInput(state, garden, ui, hooks) {
     const bed = plotAt(x, y, state.beds.length);
     if (bed >= 0) {
       state.focusBed = bed;
-      afterAction(garden.useTool(bed));
+      afterAction(useToolAt(bed));
     }
   }
 
@@ -139,7 +175,13 @@ export function createInput(state, garden, ui, hooks) {
     const nextCol = Math.max(0, Math.min(cols - 1, col + dx));
     const nextRow = Math.max(0, Math.min(Math.ceil(state.beds.length / cols) - 1, row + dy));
     const next = nextRow * cols + nextCol;
-    if (next < state.beds.length) state.focusBed = next;
+    if (next < state.beds.length && next !== state.focusBed) {
+      state.focusBed = next;
+      // v3: Sorrel walks to the bed she was moved to — a transient stride.
+      ui.pose = 'walk';
+      ui.fx = null;
+      ui.poseUntil = performance.now() + 600;
+    }
   }
 
   function key(code) {
@@ -181,7 +223,7 @@ export function createInput(state, garden, ui, hooks) {
       const events = garden.buySeed(state.selectedCrop);
       afterAction(events);
     } else if (code === 'KeyE') {
-      afterAction(garden.useTool(state.focusBed));
+      afterAction(useToolAt(state.focusBed));
     } else if (code === 'Space' || code === 'Enter') {
       const events = garden.endDay();
       soundFor(events);
