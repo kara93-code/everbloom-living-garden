@@ -192,5 +192,31 @@ Ekonomi adalah iterasi 7 kali (calibrate.mjs, sekali jalan ~0,15 dtk):
 - Pesan progres SEBELUM coding (3 Des ~01:24 WIB) — submission_message_id:
   **f743fd2c-52e6-4125-a475-dcfe3f905c7a**.
 - Satu baris metadata FIX-READY dikirim SEBAGAI PESAN ke room Spesialis
-  Game (3 Des ~02:5x WIB, SEBELUM laporan lengkap) — submission_message_id:
+  Game (3 Des ~01:35 WIB, SEBELUM laporan lengkap) — submission_message_id:
   **d1337126-0053-438f-867a-64afe1e67bfb**.
+
+## (8) SUBMIT — TERVERIFIKASI
+
+- Verdict spesialis: **LAYAK — SUBMIT** (handoff ~01:37 WIB 3 Des;
+  verifikasi mandiri spesialis: 4 screenshot dibaca langsung, angka
+  konsisten, repo HEAD 57c2118).
+- Kuota LIVE sebelum submit: day cap 6, taken 4, left 2, can_submit true.
+- Bundle ulang pola fighting (bundle fix2, setelah 2 commit terakhir):
+  746.139 byte, sha256
+  `8e68f4c434ed5cec166a39f5d64da86a16987dbb8294e4badc72ec8ed401d3ac`,
+  5 usage row. Kit check ulang: **14 passed, 0 failed, 6 skipped**.
+- **Submission: `01a2380d-bc8a-71ac-aab1-0487735f5b6f`**,
+  server_time 2026-12-02T18:39:14Z (01:39 WIB 3 Des), repo
+  https://github.com/kara93-code/everbloom-living-garden,
+  commit `57c2118a6762e66f90bf576c485a156f37350211`.
+- Verifikasi `makefun status --submission <id> --json`:
+  stage **scored**, `identical_text_of: null`,
+  `identical_image_of: null`. (Stage "checked" dulu, lalu "scored"
+  setelah ~90 detik — grade-run menyusul seperti R1.)
+- Entry ini MENIMPA 01a237f8 (keputusan mas). Entry lama tidak lagi
+  dihitung; yang dinilai final (05:00 WIB) adalah entry ini.
+- Claim code: TIDAK dicatat di file ini (preseden MORROW'S — hanya di
+  status page make.fun).
+- Satu baris metadata SUBMIT dikirim SEBAGAI PESAN ke room Spesialis
+  Game (3 Des ~01:4x WIB, SEBELUM laporan lengkap) — submission_message_id:
+  **(diisi setelah kirim)**.
