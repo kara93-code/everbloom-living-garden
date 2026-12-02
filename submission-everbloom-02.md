@@ -192,5 +192,5 @@ Ekonomi adalah iterasi 7 kali (calibrate.mjs, sekali jalan ~0,15 dtk):
 - Pesan progres SEBELUM coding (3 Des ~01:24 WIB) — submission_message_id:
   **f743fd2c-52e6-4125-a475-dcfe3f905c7a**.
 - Satu baris metadata FIX-READY dikirim SEBAGAI PESAN ke room Spesialis
-  Game (3 Des ~02:4x WIB, SEBELUM laporan lengkap) — submission_message_id:
-  **(diisi setelah kirim)**.
+  Game (3 Des ~02:5x WIB, SEBELUM laporan lengkap) — submission_message_id:
+  **d1337126-0053-438f-867a-64afe1e67bfb**.
