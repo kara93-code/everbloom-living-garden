@@ -197,4 +197,4 @@ transien di live play):
   **a05336e6-4224-4337-a970-8c433e52854a**.
 - Satu baris metadata FIX3-READY dikirim SEBAGAI PESAN ke room Spesialis
   Game (3 Des ~02:2x WIB, SEBELUM laporan lengkap) — submission_message_id:
-  **(diisi setelah kirim)**.
+  **882160e2-7231-4f97-bf02-037dfe394b3d**.
