@@ -198,3 +198,33 @@ transien di live play):
 - Satu baris metadata FIX3-READY dikirim SEBAGAI PESAN ke room Spesialis
   Game (3 Des ~02:2x WIB, SEBELUM laporan lengkap) — submission_message_id:
   **882160e2-7231-4f97-bf02-037dfe394b3d**.
+
+## VERDICT + SUBMIT — DITOLAK KUOTA AKUN (3 Des ~02:03–02:10 WIB)
+
+- Verdict Spesialis Game: **LAYAK — SUBMIT** (verifikasi sendiri keempat
+  screenshot + hitungan +7c; festival byte-identik dengan R2; catatan
+  READY/topi dikonfirmasi bukan penghalang; walk pose diterima lewat
+  verifikasi /tmp).
+- Cek kuota LIVE sebelum submit: hari ini cap 6 / taken 5 / left 1,
+  TAPI `can_submit: false` — akun sudah pakai **6 entry** di kontes ini
+  (MORROW'S R1–R4 + EVERBLOOM R1 + fix2), limit reputasi akun habis.
+  Catatan server: "No entries are left for this account in
+  best-gardening-game-20261201-2200 (account reputation). The limit is
+  not fixed for good: the site weighs every account again from time to
+  time... No step the account can take raises it. This round's
+  guaranteed entry is used, and it is the last round: no other opens
+  before the entries close."
+- Submit dicoba SATU kali (commit 6e93602, bundle fix3b 863.333 byte,
+  sha256 7fa3ab65dccd558e1b91a31fe66cdb074b5640aa975be50bc50d2085d77f2e1e,
+  8 usage row, kit check 14/0): DITOLAK — "not submitted, nothing was
+  uploaded: No entries are left for this account...". Kuota TIDAK
+  termakan (refused 0). Entry **01a2380d tetap berdiri**.
+- Rencana: cron `everbloom-fix3-quota-watch` (interval 10 menit, mulai
+  ~02:10 WIB) memantau `can_submit` sampai **04:50 WIB** — kalau limit
+  naik (site menimbang ulang tanpa jadwal), langsung submit fix3b +
+  verifikasi scored, lalu hapus cron. Kalau tidak terbuka sampai 04:50,
+  cron menghapus dirinya dan entry 01a2380d tetap berdiri. TIDAK PERNAH
+  submit setelah 04:50 WIB.
+- Metadata pemblokiran dikirim SEBAGAI PESAN ke room Spesialis Game
+  (3 Des ~02:11 WIB) — submission_message_id:
+  **1b071c0d-6a51-4438-9a5f-1b377be2b1d4**.
