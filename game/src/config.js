@@ -16,14 +16,42 @@ export const START_COINS = 20;
 export const START_SEEDS = { mintleaf: 3, bluebell: 3, sunberry: 2 };
 
 export const CROPS = [
-  { id: 'sunberry', name: 'SUNBERRY', seed: 4, growDays: 3, waterPerDay: 1, value: 8, seasons: ['summer'], shape: 'berry-bush', color: '#f2b705', leaf: '#3f7d2c', tip: 'Fast gold fruit. Plant on Summer mornings for the quickest coins.' },
-  { id: 'moonflower', name: 'MOONFLOWER', seed: 6, growDays: 4, waterPerDay: 2, value: 12, seasons: ['spring', 'summer'], shape: 'glow-flower', color: '#e8e4ff', leaf: '#4a6fa5', tip: 'Glows at dusk. Needs two waterings a day — thirsty, but pays well.' },
-  { id: 'ruby-tomato', name: 'RUBY TOMATO', seed: 5, growDays: 4, waterPerDay: 1, value: 10, seasons: ['summer'], shape: 'vine', color: '#d92626', leaf: '#2e6b34', tip: 'Steady red harvest. One watering a day is enough.' },
-  { id: 'golden-carrot', name: 'GOLDEN CARROT', seed: 6, growDays: 6, waterPerDay: 1, value: 14, seasons: ['autumn'], shape: 'root', color: '#ff9f1c', leaf: '#4c8a3f', tip: 'Slow root, high price. Plant on the first day of Autumn.' },
-  { id: 'bluebell', name: 'BLUEBELL', seed: 3, growDays: 3, waterPerDay: 1, value: 6, seasons: ['spring'], shape: 'bell', color: '#5b8def', leaf: '#3a7d44', tip: 'Spring bluebells. Cheap, quick, and loved by the festival judges.' },
-  { id: 'star-pumpkin', name: 'STAR PUMPKIN', seed: 10, growDays: 7, waterPerDay: 2, value: 24, seasons: ['autumn'], shape: 'pumpkin', color: '#ff7b00', leaf: '#2f6b2f', tip: 'The Autumn prize. Plant day 1 of Autumn — it needs the whole season.' },
-  { id: 'mintleaf', name: 'MINTLEAF', seed: 2, growDays: 2, waterPerDay: 1, value: 5, seasons: ['spring'], shape: 'herb', color: '#7bc96f', leaf: '#2f7d32', tip: 'Fastest crop of all. Two days from seed to basket.' },
-  { id: 'frostberry', name: 'FROSTBERRY', seed: 7, growDays: 5, waterPerDay: 1, value: 15, seasons: ['winter'], shape: 'frost-bush', color: '#7fb3ff', leaf: '#33507a', tip: 'Winter fruit that laughs at the cold. Plant early in Winter.' },
+  // ECONOMY v6 (3 Des ~01:55 WIB): v5 Spring coins overshot (134c, 2.23x)
+  // and still ended at 36c — Summer starved again (8 harvests). Lesson:
+  // the autopilot spends whatever it holds, so the ending balance is
+  // bounded by seed prices; the fix is ASYMMETRIC seasons. Spring seeds
+  // go UP again (18/20/28c) to hold ~12 harvests at P 9 (coins ~108c,
+  // mean 1.4 S); Summer seeds go DOWN (5/7c) so a thin 36-44c purse
+  // still opens ~9 beds. Autumn stays cheap (day-15 fill 68c).
+  // v6b (~02:00 WIB): Spring landed 152% S+ (13 harvests, 117c) — one
+  // mintleaf seed dearer (18c -> 20c) to trim one harvest; Summer 120%,
+  // Autumn 126%, Winter 126% all S already.
+  // v6b FAILED: the seed change did not move Spring at all (mix shifted
+  // to bluebell) but cut Spring's ending purse 17c -> 9c, and Summer
+  // fell off a cliff (9 harvests). Lesson: the Summer opening is a
+  // cliff — below ~15c it cannot reach critical mass. v7 reverts the
+  // seed change, trims Spring coins instead (mintleaf value 5 -> 4),
+  // and makes Summer's first harvest refill bigger (sunberry 4 -> 5,
+  // tomato 5 -> 6) so the cascade starts from fewer beds.
+  // v7 (~02:05 WIB): Spring 11/12 and Summer 14/16 — both one or two
+  // harvests short (grade A). The mintleaf value cut cost replantings;
+  // and a flush Summer balance lets the rotation buy moonflower (28c),
+  // whose 4-day cycle yields fewer harvests per bed than sunberry.
+  // v8: mintleaf seed 18 -> 16c (one more replanting) and moonflower
+  // seed 28 -> 40c (out of reach until late season, when the fit-guard
+  // blocks it anyway — it becomes the rich player's crop, not the
+  // autopilot's).
+  // v8 LANDED: Spring 140% S, Summer 114% S, Autumn 126% S, Winter 126% S,
+  // festival S mean 127% — every season S, none S+. v8b: sunberry seed
+  // 5 -> 4c for one harvest of Summer margin (it sat exactly on 16/16).
+  { id: 'sunberry', name: 'SUNBERRY', seed: 4, growDays: 3, waterPerDay: 1, value: 5, seasons: ['summer'], shape: 'berry-bush', color: '#f2b705', leaf: '#3f7d2c', tip: 'Fast gold fruit. Plant on Summer mornings for the quickest coins.' },
+  { id: 'moonflower', name: 'MOONFLOWER', seed: 40, growDays: 4, waterPerDay: 2, value: 7, seasons: ['spring', 'summer'], shape: 'glow-flower', color: '#e8e4ff', leaf: '#4a6fa5', tip: 'Glows at dusk. Needs two waterings a day — thirsty, but pays well.' },
+  { id: 'ruby-tomato', name: 'RUBY TOMATO', seed: 7, growDays: 4, waterPerDay: 1, value: 6, seasons: ['summer'], shape: 'vine', color: '#d92626', leaf: '#2e6b34', tip: 'Steady red harvest. One watering a day is enough.' },
+  { id: 'golden-carrot', name: 'GOLDEN CARROT', seed: 5, growDays: 6, waterPerDay: 1, value: 7, seasons: ['autumn'], shape: 'root', color: '#ff9f1c', leaf: '#4c8a3f', tip: 'Slow root, high price. Plant on the first day of Autumn.' },
+  { id: 'bluebell', name: 'BLUEBELL', seed: 20, growDays: 3, waterPerDay: 1, value: 5, seasons: ['spring'], shape: 'bell', color: '#5b8def', leaf: '#3a7d44', tip: 'Spring bluebells. Cheap, quick, and loved by the festival judges.' },
+  { id: 'star-pumpkin', name: 'STAR PUMPKIN', seed: 7, growDays: 7, waterPerDay: 2, value: 12, seasons: ['autumn'], shape: 'pumpkin', color: '#ff7b00', leaf: '#2f6b2f', tip: 'The Autumn prize. Plant day 1 of Autumn — it needs the whole season.' },
+  { id: 'mintleaf', name: 'MINTLEAF', seed: 16, growDays: 2, waterPerDay: 1, value: 4, seasons: ['spring'], shape: 'herb', color: '#7bc96f', leaf: '#2f7d32', tip: 'Fastest crop of all. Two days from seed to basket.' },
+  { id: 'frostberry', name: 'FROSTBERRY', seed: 9, growDays: 5, waterPerDay: 1, value: 6, seasons: ['winter'], shape: 'frost-bush', color: '#7fb3ff', leaf: '#33507a', tip: 'Winter fruit that laughs at the cold. Plant early in Winter.' },
 ];
 
 export const CROP_BY_ID = Object.fromEntries(CROPS.map((c) => [c.id, c]));
@@ -33,7 +61,7 @@ export const CROP_BY_ID = Object.fromEntries(CROPS.map((c) => [c.id, c]));
  *  explicit "termasuk"). */
 export const SEASONS = [
   { id: 'spring', name: 'SPRING', dayStart: 1, goal: { harvests: 12, coins: 60, special: null }, sky: '#aee3ff', sky2: '#e8f7ff', grass: '#7cc46a', soil: '#8a5a33', accent: '#ff8fb3' },
-  { id: 'summer', name: 'SUMMER', dayStart: 8, goal: { harvests: 16, coins: 120, special: null }, sky: '#8fd4ff', sky2: '#fff3b0', grass: '#5da83f', soil: '#7d4f2a', accent: '#f2b705' },
+  { id: 'summer', name: 'SUMMER', dayStart: 8, goal: { harvests: 16, coins: 120, special: null }, sky: '#6fb5ff', sky2: '#fff3b0', grass: '#7cab3a', soil: '#7d4f2a', accent: '#f2b705' },
   { id: 'autumn', name: 'AUTUMN', dayStart: 15, goal: { harvests: 12, coins: 150, special: { crop: 'star-pumpkin', count: 4 } }, sky: '#ffc98a', sky2: '#ffe8c2', grass: '#c98a3f', soil: '#6e4526', accent: '#ff7b00' },
   { id: 'winter', name: 'WINTER', dayStart: 22, goal: { harvests: 10, coins: 100, special: { crop: 'frostberry', count: 4 } }, sky: '#bcd6f7', sky2: '#eef4ff', grass: '#9db8a4', soil: '#5d4630', accent: '#7fb3ff' },
 ];

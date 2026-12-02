@@ -15,15 +15,17 @@ export const SCREEN_OVER = 'over';
 export const LOGICAL_W = 1280;
 export const LOGICAL_H = 800;
 
-/** Iso tile size. */
-const TILE_W = 148;
-const TILE_H = 74;
+/** Iso tile size — v2 (3 Des, perbaikan mas #1): plots ~19% bigger so the
+ *  garden reads as a garden, not a stamp. Origin re-centred for the bigger
+ *  diamond; the side panel still starts at x=1000. */
+const TILE_W = 176;
+const TILE_H = 88;
 
 /** Plot centres for the garden grid (4 columns; plots 13–16 form a back row). */
 export function plotPositions(count) {
   const positions = [];
-  const ox = 500;
-  const oy = 235;
+  const ox = 470;
+  const oy = 250;
   for (let i = 0; i < count; i += 1) {
     const row = Math.floor(i / 4);
     const col = i % 4;
@@ -88,8 +90,9 @@ function drawBackground(ctx, season, weather, timeMs) {
   sky.addColorStop(1, season.sky2);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-  // Distant hills.
-  ctx.fillStyle = season.id === 'winter' ? '#cfe0d8' : '#6fae5e';
+  // Distant hills — v2: summer hills go yellow-green so the Summer frame
+  // reads differently from Spring at a glance (perbaikan mas #5).
+  ctx.fillStyle = season.id === 'winter' ? '#cfe0d8' : season.id === 'summer' ? '#8aa844' : '#6fae5e';
   ctx.beginPath();
   ctx.moveTo(0, 300);
   ctx.quadraticCurveTo(220, 190, 480, 280);
@@ -109,6 +112,71 @@ function drawBackground(ctx, season, weather, timeMs) {
     ctx.ellipse(gx, gy, 26, 7, 0, 0, Math.PI * 2);
     ctx.fill();
   }
+  // v2 decorations (perbaikan mas #1 — the garden was too empty): a stone
+  // path up to the garden's south tip, a glass greenhouse on the right of
+  // the lawn, and flower tufts along the lawn edges. Fixed positions, so
+  // every screenshot of the same scene is identical.
+  ctx.fillStyle = 'rgba(210,200,180,0.9)';
+  for (const [px, py, pr] of [[566, 522, 16], [574, 548, 18], [586, 574, 18], [600, 592, 16]]) {
+    ctx.beginPath(); ctx.ellipse(px, py, pr, pr * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // Greenhouse: glass walls, arched roof, tiny plants inside.
+  ctx.fillStyle = 'rgba(210,235,245,0.85)';
+  ctx.fillRect(852, 316, 128, 84);
+  ctx.beginPath(); ctx.arc(916, 316, 64, Math.PI, 0); ctx.fill();
+  ctx.strokeStyle = '#7a6a55';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(852, 316, 128, 84);
+  ctx.beginPath(); ctx.arc(916, 316, 64, Math.PI, 0); ctx.stroke();
+  ctx.lineWidth = 1.5;
+  for (const gx of [884, 916, 948]) {
+    ctx.beginPath(); ctx.moveTo(gx, 316); ctx.lineTo(gx, 400); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(852, 358); ctx.lineTo(980, 358); ctx.stroke();
+  ctx.fillStyle = '#3f7d2c';
+  for (const [gx, gy] of [[872, 392], [900, 388], [932, 392], [960, 388]]) {
+    ctx.beginPath(); ctx.ellipse(gx, gy, 8, 10, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#5b8def';
+  ctx.beginPath(); ctx.arc(900, 380, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f2b705';
+  ctx.beginPath(); ctx.arc(932, 384, 3, 0, Math.PI * 2); ctx.fill();
+  // Flower tufts on the lawn edges (never under the garden diamond).
+  const petalColors = ['#ff8fb3', '#ffffff', '#ffd94d', '#c9a7ff'];
+  const tufts = [[40, 460], [90, 540], [150, 470], [60, 580], [120, 600], [880, 460], [940, 540], [860, 580], [950, 600], [210, 570], [760, 570]];
+  tufts.forEach(([fx, fy], i) => {
+    ctx.fillStyle = petalColors[i % petalColors.length];
+    for (let p = 0; p < 5; p += 1) {
+      const a = (p / 5) * Math.PI * 2;
+      ctx.beginPath(); ctx.arc(fx + Math.cos(a) * 5, fy + Math.sin(a) * 5, 3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#f2b705';
+    ctx.beginPath(); ctx.arc(fx, fy, 3, 0, Math.PI * 2); ctx.fill();
+  });
+  // Season dressing (perbaikan mas #5 — seasons must READ differently):
+  // spring flowers drift, autumn leaves fall, winter snow falls.
+  if (season.id === 'winter') {
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    for (let i = 0; i < 34; i += 1) {
+      const sx = (i * 197 + timeMs / 90) % 1280;
+      const sy = (i * 131 + timeMs / 45) % 520;
+      ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (season.id === 'autumn') {
+    ctx.fillStyle = 'rgba(214,120,40,0.85)';
+    for (let i = 0; i < 20; i += 1) {
+      const lx = (i * 173 + timeMs / 120) % 1280;
+      const ly = (i * 149 + timeMs / 60) % 520;
+      ctx.beginPath(); ctx.ellipse(lx, ly, 5, 3, 0.6, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (season.id === 'spring') {
+    ctx.fillStyle = 'rgba(255,143,179,0.8)';
+    for (let i = 0; i < 14; i += 1) {
+      const px = (i * 211 + 40) % 1240;
+      const py = 440 + ((i * 167) % 150);
+      ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   // Weather dressing.
   if (weather === 'rainy') {
     ctx.strokeStyle = season.id === 'winter' ? 'rgba(255,255,255,0.85)' : 'rgba(120,160,220,0.7)';
@@ -125,17 +193,20 @@ function drawBackground(ctx, season, weather, timeMs) {
     void t;
   }
   if (weather === 'sunny') {
+    // v2: the sun sits in the open sky left of the side panel (it used to
+    // hide half behind the panel at x=1150) and reads bigger, so Summer
+    // unmistakably differs from Spring at a glance.
     ctx.fillStyle = 'rgba(255, 236, 150, 0.9)';
     ctx.beginPath();
-    ctx.arc(1150, 90, 34, 0, Math.PI * 2);
+    ctx.arc(880, 84, 38, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = 'rgba(255, 220, 90, 0.55)';
     ctx.lineWidth = 5;
     for (let i = 0; i < 8; i += 1) {
       const a = (i / 8) * Math.PI * 2 + timeMs / 4000;
       ctx.beginPath();
-      ctx.moveTo(1150 + Math.cos(a) * 44, 90 + Math.sin(a) * 44);
-      ctx.lineTo(1150 + Math.cos(a) * 58, 90 + Math.sin(a) * 58);
+      ctx.moveTo(880 + Math.cos(a) * 48, 84 + Math.sin(a) * 48);
+      ctx.lineTo(880 + Math.cos(a) * 64, 84 + Math.sin(a) * 64);
       ctx.stroke();
     }
   }
@@ -176,6 +247,20 @@ function drawPlant(ctx, crop, stage, x, y, wilted, timeMs = 0) {
     ctx.ellipse(-5, -4, 6, 3, -0.5, 0, Math.PI * 2);
     ctx.ellipse(5, -4, 6, 3, 0.5, 0, Math.PI * 2);
     ctx.fill();
+    return;
+  }
+  if (stage === 1) {
+    // v2 (perbaikan mas #2): a sprout is a SPROUT for every crop — one
+    // short stem with two leaves, no crop features at all. Stage 1 used to
+    // draw the full crop shape scaled down, so sprout and mature read the
+    // same; now the three stages are three different forms.
+    ctx.strokeStyle = crop.leaf;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(2, -12, 0, -20); ctx.stroke();
+    ctx.fillStyle = crop.leaf;
+    ctx.beginPath(); ctx.ellipse(-8, -12, 8, 4, -0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(8, -14, 8, 4, 0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
     return;
   }
   if (crop.shape === 'berry-bush') {
@@ -242,12 +327,16 @@ function drawPlant(ctx, crop, stage, x, y, wilted, timeMs = 0) {
       ctx.closePath(); ctx.fill();
     }
   } else if (crop.shape === 'pumpkin') {
-    ctx.fillStyle = wiltColor;
-    ctx.beginPath(); ctx.ellipse(0, -16, 22, 17, 0, 0, Math.PI * 2); ctx.fill();
+    // v2: stage 2 is a small green unripe pumpkin; stage 3 is the big orange one.
+    const pw = stage === 3 ? 22 : 14;
+    const ph = stage === 3 ? 17 : 11;
+    const pcol = stage === 3 ? wiltColor : '#8aa843';
+    ctx.fillStyle = pcol;
+    ctx.beginPath(); ctx.ellipse(0, -16, pw, ph, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#c85a00';
     ctx.lineWidth = 2;
     for (const dx of [-10, 0, 10]) {
-      ctx.beginPath(); ctx.ellipse(dx, -16, 5, 16, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(dx * (pw / 22), -16, 5 * (pw / 22), ph, 0, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.strokeStyle = crop.leaf;
     ctx.lineWidth = 3;
@@ -264,8 +353,12 @@ function drawPlant(ctx, crop, stage, x, y, wilted, timeMs = 0) {
       ctx.closePath(); ctx.fill();
     }
   } else if (crop.shape === 'herb') {
+    // v2: stage 2 is a young herb (3 small leaves); stage 3 is the full bush.
+    const leaves = stage === 3
+      ? [[-12, -8, 8], [0, -14, 9], [12, -8, 8], [-5, -20, 7], [6, -20, 7]]
+      : [[-9, -7, 6], [0, -11, 7], [9, -7, 6]];
     ctx.fillStyle = wiltColor;
-    for (const [hx, hy, r] of [[-12, -8, 8], [0, -14, 9], [12, -8, 8], [-5, -20, 7], [6, -20, 7]]) {
+    for (const [hx, hy, r] of leaves) {
       ctx.beginPath(); ctx.ellipse(hx, hy, r, r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
     }
   } else if (crop.shape === 'frost-bush') {
@@ -353,6 +446,10 @@ function drawSorrel(ctx, state, ui) {
   const y = focus.y + 26;
   ctx.save();
   ctx.translate(x, y);
+  // v2 (perbaikan mas #3): Sorrel is drawn 1.35x bigger so the gardener and
+  // the watering can read at a glance. The scale is about the feet, so the
+  // standing position does not move.
+  ctx.scale(1.35, 1.35);
   // Legs + apron dress.
   ctx.fillStyle = '#4a6b3a';
   ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.lineTo(6, -26); ctx.lineTo(-6, -26); ctx.closePath(); ctx.fill();
@@ -368,16 +465,19 @@ function drawSorrel(ctx, state, ui) {
   // Tool in hand — the can is drawn big and blue so it reads at a glance.
   if (state.tool === 'can') {
     ctx.fillStyle = '#5b8fd6';
-    ctx.beginPath(); ctx.roundRect(10, -32, 20, 14, 4); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(10, -32, 24, 16, 4); ctx.fill();
     ctx.strokeStyle = '#5b8fd6';
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(30, -28); ctx.lineTo(42, -36); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(34, -28); ctx.lineTo(48, -38); ctx.stroke();
     ctx.strokeStyle = '#3d6aa8';
     ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.arc(14, -32, 6, Math.PI, 0); ctx.stroke();
+    // v2: water drops arc from the spout toward the bed, so "watering"
+    // reads in a still screenshot, not only in motion.
     ctx.fillStyle = '#9ecfff';
-    ctx.beginPath(); ctx.arc(45, -34, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(49, -28, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(50, -34, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(55, -27, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(59, -19, 2, 0, Math.PI * 2); ctx.fill();
   } else if (state.tool === 'basket') {
     ctx.fillStyle = '#a8763e';
     ctx.beginPath(); ctx.moveTo(8, -26); ctx.lineTo(24, -26); ctx.lineTo(21, -16); ctx.lineTo(11, -16); ctx.closePath(); ctx.fill();
@@ -386,6 +486,14 @@ function drawSorrel(ctx, state, ui) {
     ctx.beginPath(); ctx.moveTo(10, -30); ctx.lineTo(22, -36); ctx.lineTo(20, -28); ctx.lineTo(10, -24); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
+  // v2: the name sits on a small cream pill so it never merges with the
+  // "30c" of a locked plot behind it (the planting shot caught SORREL30c).
+  ctx.fillStyle = '#fff8e7';
+  ctx.strokeStyle = '#6b4a2f';
+  ctx.lineWidth = 1.5;
+  roundRect(ctx, x - 30, y + 8, 60, 20, 8);
+  ctx.fill();
+  ctx.stroke();
   text(ctx, 'SORREL', x, y + 22, 11, '#3d2b1a', 'bold', 'center');
 }
 
@@ -403,51 +511,53 @@ function panel(ctx, x, y, w, h) {
 function drawTopBar(ctx, state, garden) {
   panel(ctx, 12, 10, 1256, 54);
   const season = seasonOf(state.day);
-  text(ctx, 'EVERBLOOM', 28, 44, 22, '#3d5a1e', 'bold', 'left', 'Georgia, serif');
-  text(ctx, 'THE LIVING GARDEN', 168, 44, 12, '#7a5a34', 'bold');
+  // v2 (perbaikan mas #4): type is one step bigger across the HUD, with the
+  // goal line as the visual anchor of the top bar.
+  text(ctx, 'EVERBLOOM', 28, 46, 26, '#3d5a1e', 'bold', 'left', 'Georgia, serif');
+  text(ctx, 'THE LIVING GARDEN', 212, 46, 13, '#7a5a34', 'bold');
   const weatherId = state.forecast[Math.min(state.day, 28) - 1];
-  text(ctx, `${season.name}  ·  DAY ${state.day}/28  ·  ${garden.daysLeftInSeason()} DAYS LEFT`, 380, 34, 15, '#2c2118');
-  text(ctx, `${WEATHER[weatherId].name} today  ·  ${WEATHER[state.forecast[Math.min(state.day, 27)]].name} tomorrow`, 380, 52, 12, '#6b5a44');
-  text(ctx, `${state.coins} COINS`, 690, 44, 18, '#8a5a00', 'bold', 'left');
+  text(ctx, `${season.name}  ·  DAY ${state.day}/28  ·  ${garden.daysLeftInSeason()} DAYS LEFT`, 380, 35, 17, '#2c2118');
+  text(ctx, `${WEATHER[weatherId].name} today  ·  ${WEATHER[state.forecast[Math.min(state.day, 27)]].name} tomorrow`, 380, 53, 13, '#6b5a44');
+  text(ctx, `${state.coins} COINS`, 690, 46, 22, '#8a5a00', 'bold', 'left');
   const stats = state.seasonStats[season.id];
   const goal = season.goal;
   const special = goal.special ? `  ·  ${CROP_BY_ID[goal.special.crop].name} ${stats.special}/${goal.special.count}` : '';
-  text(ctx, `GOAL ${season.name}: ${stats.harvests}/${goal.harvests} harvests  ·  ${stats.coinsEarned}/${goal.coins} coins${special}`, 1252, 34, 13, '#2c4a1e', 'bold', 'right');
+  text(ctx, `GOAL ${season.name}: ${stats.harvests}/${goal.harvests} harvests  ·  ${stats.coinsEarned}/${goal.coins} coins${special}`, 1252, 35, 15, '#2c4a1e', 'bold', 'right');
   const ratio = garden.seasonRatio(season.id);
-  text(ctx, `Season pace: ${(ratio * 100).toFixed(0)}% of goal  ·  grade now ${garden.seasonGrade(season.id).grade}`, 1252, 52, 12, '#6b5a44', 'normal', 'right');
+  text(ctx, `Season pace: ${(ratio * 100).toFixed(0)}% of goal  ·  grade now ${garden.seasonGrade(season.id).grade}`, 1252, 53, 13, '#6b5a44', 'normal', 'right');
 }
 
 function drawSidePanel(ctx, state, garden) {
   panel(ctx, 1000, 76, 268, 512);
-  text(ctx, 'SEASON GOAL', 1020, 104, 13, '#3d5a1e');
+  text(ctx, 'SEASON GOAL', 1020, 104, 15, '#3d5a1e');
   const season = seasonOf(state.day);
   const stats = state.seasonStats[season.id];
   const goal = season.goal;
-  text(ctx, `${stats.harvests} / ${goal.harvests} harvests`, 1020, 128, 14, '#2c2118');
-  text(ctx, `${stats.coinsEarned} / ${goal.coins} coins earned`, 1020, 148, 14, '#2c2118');
+  text(ctx, `${stats.harvests} / ${goal.harvests} harvests`, 1020, 130, 16, '#2c2118');
+  text(ctx, `${stats.coinsEarned} / ${goal.coins} coins earned`, 1020, 152, 16, '#2c2118');
   if (goal.special) {
-    text(ctx, `${CROP_BY_ID[goal.special.crop].name}: ${stats.special} / ${goal.special.count}`, 1020, 168, 14, '#2c2118');
+    text(ctx, `${CROP_BY_ID[goal.special.crop].name}: ${stats.special} / ${goal.special.count}`, 1020, 174, 16, '#2c2118');
   }
-  text(ctx, 'DAILY TASKS  (+2c each)', 1020, 200, 13, '#3d5a1e');
+  text(ctx, 'DAILY TASKS  (+2c each)', 1020, 208, 15, '#3d5a1e');
   DAILY_TASKS.forEach((t, i) => {
     const done = state.tasksDone[t.id];
     const n = Math.min(state.tasksToday[t.id], t.target);
-    text(ctx, `${done ? '✓' : '○'}  ${t.name}  ${n}/${t.target}`, 1020, 224 + i * 22, 13, done ? '#2e7d32' : '#2c2118');
+    text(ctx, `${done ? '✓' : '○'}  ${t.name}  ${n}/${t.target}`, 1020, 232 + i * 24, 14, done ? '#2e7d32' : '#2c2118');
   });
-  text(ctx, 'HARVEST BASKET', 1020, 308, 13, '#3d5a1e');
+  text(ctx, 'HARVEST BASKET', 1020, 316, 15, '#3d5a1e');
   const harvested = CROPS.filter((c) => (state.cropStats[c.id]?.harvested ?? 0) > 0);
   if (harvested.length === 0) {
-    text(ctx, 'Nothing harvested yet —', 1020, 332, 13, '#6b5a44');
-    text(ctx, 'plant, water, then pick.', 1020, 352, 13, '#6b5a44');
+    text(ctx, 'Nothing harvested yet —', 1020, 340, 14, '#6b5a44');
+    text(ctx, 'plant, water, then pick.', 1020, 362, 14, '#6b5a44');
   } else {
     harvested.slice(0, 6).forEach((c, i) => {
-      text(ctx, `${c.name}: ${state.cropStats[c.id].harvested}`, 1020, 332 + i * 22, 13, '#2c2118');
+      text(ctx, `${c.name}: ${state.cropStats[c.id].harvested}`, 1020, 340 + i * 24, 14, '#2c2118');
     });
   }
-  text(ctx, 'GARDEN', 1020, 470, 13, '#3d5a1e');
-  text(ctx, `Planted ${state.counters.planted}  ·  Harvested ${state.counters.harvested}`, 1020, 494, 13, '#2c2118');
-  text(ctx, `Perfect ${state.counters.perfect}  ·  Wilted ${state.counters.wilted}`, 1020, 514, 13, '#2c2118');
-  text(ctx, `Earned ${state.counters.coinsEarned} coins in all`, 1020, 534, 13, '#2c2118');
+  text(ctx, 'GARDEN', 1020, 478, 15, '#3d5a1e');
+  text(ctx, `Planted ${state.counters.planted}  ·  Harvested ${state.counters.harvested}`, 1020, 502, 14, '#2c2118');
+  text(ctx, `Perfect ${state.counters.perfect}  ·  Wilted ${state.counters.wilted}`, 1020, 522, 14, '#2c2118');
+  text(ctx, `Earned ${state.counters.coinsEarned} coins in all`, 1020, 542, 14, '#2c2118');
   const l = layout();
   text(ctx, `+ PLOT ${PLOT_COST}c`, l.buyPlot.x + 64, l.buyPlot.y + 21, 12, state.coins >= PLOT_COST && state.plots < 16 ? '#2c4a1e' : '#9a8a76', 'bold', 'center');
   text(ctx, `+ SOIL ${SOIL_COST}c`, l.buySoil.x + 64, l.buySoil.y + 21, 12, state.coins >= SOIL_COST && !state.soilUpgrade ? '#2c4a1e' : '#9a8a76', 'bold', 'center');
@@ -473,12 +583,12 @@ function drawSeedBar(ctx, state) {
     ctx.fill();
     ctx.stroke();
     drawPlant(ctx, crop, 3, slot.x + slot.w / 2, slot.y + 62, false, 0);
-    text(ctx, crop.name, slot.x + slot.w / 2, slot.y + 88, 10, '#2c2118', 'bold', 'center');
-    text(ctx, stock > 0 ? `x${stock}` : `BUY ${crop.seed}c`, slot.x + slot.w / 2, slot.y + 104, 11, stock > 0 ? '#2e7d32' : '#8a5a00', 'bold', 'center');
+    text(ctx, crop.name, slot.x + slot.w / 2, slot.y + 88, 11, '#2c2118', 'bold', 'center');
+    text(ctx, stock > 0 ? `x${stock}` : `BUY ${crop.seed}c`, slot.x + slot.w / 2, slot.y + 104, 12, stock > 0 ? '#2e7d32' : '#8a5a00', 'bold', 'center');
   }
   // Label last: the tall stage-3 plant icons poke above the cards and would
   // otherwise paint over the words.
-  text(ctx, 'SEEDS — click a card to plant it; click an empty one to buy it', 28, 676, 11, '#7a5a34');
+  text(ctx, 'SEEDS — click a card to plant it; click an empty one to buy it', 28, 676, 12, '#7a5a34');
   const tools = [
     { id: 'trowel', label: '1 PLANT', active: state.tool === 'trowel' },
     { id: 'can', label: '2 WATER', active: state.tool === 'can' },
@@ -492,13 +602,13 @@ function drawSeedBar(ctx, state) {
     roundRect(ctx, slot.x, slot.y, slot.w, slot.h, 8);
     ctx.fill();
     ctx.stroke();
-    text(ctx, tools[i].label, slot.x + slot.w / 2, slot.y + 32, 12, '#2c2118', 'bold', 'center');
+    text(ctx, tools[i].label, slot.x + slot.w / 2, slot.y + 32, 13, '#2c2118', 'bold', 'center');
   });
   const e = l.endDay;
   ctx.fillStyle = '#3d5a1e';
   roundRect(ctx, e.x, e.y, e.w, e.h, 8);
   ctx.fill();
-  text(ctx, 'END DAY  ⏎', e.x + e.w / 2, e.y + 33, 14, '#ffffff', 'bold', 'center');
+  text(ctx, 'END DAY  ⏎', e.x + e.w / 2, e.y + 33, 15, '#ffffff', 'bold', 'center');
   ctx.fillStyle = '#fff8e7';
   ctx.strokeStyle = '#6b4a2f';
   ctx.lineWidth = 1.5;
@@ -506,8 +616,8 @@ function drawSeedBar(ctx, state) {
   ctx.fill(); ctx.stroke();
   roundRect(ctx, l.almanac.x, l.almanac.y, l.almanac.w, l.almanac.h, 8);
   ctx.fill(); ctx.stroke();
-  text(ctx, 'PLAN', l.plan.x + l.plan.w / 2, l.plan.y + 33, 12, '#2c2118', 'bold', 'center');
-  text(ctx, 'BOOK', l.almanac.x + l.almanac.w / 2, l.almanac.y + 33, 12, '#2c2118', 'bold', 'center');
+  text(ctx, 'PLAN', l.plan.x + l.plan.w / 2, l.plan.y + 33, 13, '#2c2118', 'bold', 'center');
+  text(ctx, 'BOOK', l.almanac.x + l.almanac.w / 2, l.almanac.y + 33, 13, '#2c2118', 'bold', 'center');
 }
 
 /** Bed detail card: growth, water, season match, and the G7 wilt diagnosis. */
@@ -515,7 +625,7 @@ function drawBedInfo(ctx, state, garden) {
   const bed = state.beds[state.focusBed];
   panel(ctx, 12, 596, 976, 52);
   if (!bed || !bed.crop) {
-    text(ctx, `Plot ${state.focusBed + 1} is empty — pick a seed below, then click the plot to plant.  (WASD moves Sorrel, E uses the tool, Space ends the day.)`, 28, 628, 13, '#6b5a44');
+    text(ctx, `Plot ${state.focusBed + 1} is empty — pick a seed below, then click the plot to plant.  (WASD moves Sorrel, E uses the tool, Space ends the day.)`, 28, 628, 14, '#6b5a44');
     return;
   }
   const crop = CROP_BY_ID[bed.crop];
@@ -529,13 +639,13 @@ function drawBedInfo(ctx, state, garden) {
   // exactly to ration is SOAKED, not drowned.
   const overwatered = bed.water >= 90 && bed.wateredToday > crop.waterPerDay;
   const band = overwatered ? 'OVERWATERED' : bed.water >= 90 ? 'SOAKED' : moistureBand(bed.water);
-  text(ctx, `${crop.name} — ${stageNames[stage]}  ·  ${daysLeft} day${daysLeft === 1 ? '' : 's'} to ripe  ·  soil ${bed.water}% ${band}  ·  ${match}`, 28, 620, 14, '#2c2118');
+  text(ctx, `${crop.name} — ${stageNames[stage]}  ·  ${daysLeft} day${daysLeft === 1 ? '' : 's'} to ripe  ·  soil ${bed.water}% ${band}  ·  ${match}`, 28, 620, 15, '#2c2118');
   if (bed.wilted) {
-    text(ctx, `WILTED — ${crop.name}: moisture ${bed.water}% < 30% for 2 days. FIX: water daily.`, 28, 640, 13, '#7a2d12');
+    text(ctx, `WILTED — ${crop.name}: moisture ${bed.water}% < 30% for 2 days. FIX: water daily.`, 28, 640, 14, '#7a2d12');
   } else if (bed.water < 30) {
-    text(ctx, 'Thirsty — water now or it wilts after one more dry day.', 28, 640, 13, '#8a5a00');
+    text(ctx, 'Thirsty — water now or it wilts after one more dry day.', 28, 640, 14, '#8a5a00');
   } else {
-    text(ctx, crop.tip, 28, 640, 13, '#6b5a44');
+    text(ctx, crop.tip, 28, 640, 14, '#6b5a44');
   }
 }
 

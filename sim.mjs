@@ -1,9 +1,11 @@
 // Headless tests for EVERBLOOM: the garden rules run with no browser.
 // Run: node --test sim.mjs (from this directory).
-// The last test is the §22 calibration: the tended-day autopilot (the same
-// one the screenshot scenes use) plays the whole 28-day campaign and must
-// reach grade S or better in EVERY season. Ratios are printed, honestly,
-// including where the prompt's own Spring numbers overshoot S+.
+// The last test is the §22 calibration (REVISED 3 Des, perbaikan mas):
+// the tended-day autopilot (the same one the screenshot scenes use) plays
+// the whole 28-day campaign and must land NEAR the goal in EVERY season —
+// ratio 1.0–1.5, grade exactly S, never S+. The R1 economy overshot to
+// 596%/264%/198%/222% (S+); the v8b economy below is the tightened one:
+// seed prices / harvest values retuned per season (see config.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRandom } from './game/src/random.js';
@@ -39,7 +41,7 @@ test('plant, water, grow and harvest: a spring mintleaf ripens and pays Perfect'
   garden.useTool(0);
   assert.equal(state.beds[0].crop, null);
   assert.equal(state.counters.harvested, 1);
-  assert.equal(state.coins - coinsBefore, 9, 'Perfect mintleaf pays 5 x 1.5 x 1.2 = 9 coins');
+  assert.equal(state.coins - coinsBefore, 7, 'Perfect mintleaf pays 4 x 1.5 x 1.2 = 7 coins (v8b value)');
   assert.equal(state.counters.perfect, 1);
 });
 
@@ -72,7 +74,7 @@ test('buying a seed works from empty stock, and denies when broke', () => {
   assert.equal(state.coins, 20);
   const events = garden.buySeed('star-pumpkin');
   assert.notEqual(events, EVENT_DENY);
-  assert.equal(state.coins, 10);
+  assert.equal(state.coins, 13);
   assert.equal(state.seeds['star-pumpkin'], 1);
   state.coins = 0;
   assert.equal(garden.buySeed('mintleaf'), EVENT_DENY);
@@ -108,7 +110,7 @@ test('a 2x crop watered once a day grows half as fast and never goes Perfect', (
   const coinsBefore = garden2.state.coins;
   garden2.state.tool = 'basket';
   garden2.useTool(0);
-  assert.equal(garden2.state.coins - coinsBefore, 22, 'Perfect moonflower pays 12 x 1.5 x 1.2 = 22 coins');
+  assert.equal(garden2.state.coins - coinsBefore, 13, 'Perfect moonflower pays 7 x 1.5 x 1.2 = 13 coins (v8b value)');
 });
 
 test('Star Pumpkin planted on Autumn day 1 is ripe for the last Autumn morning', () => {
@@ -200,7 +202,8 @@ test('calibration §22: the tended-day autopilot reaches grade S or better every
     assert.ok(g.stats.harvests >= goal.harvests, `${s} must meet its harvest goal`);
     assert.ok(g.stats.coinsEarned >= goal.coins, `${s} must meet its coin goal`);
     assert.ok(g.ratio >= 1.0, `${s} must reach grade S (ratio ${g.ratio.toFixed(2)})`);
-    assert.ok(g.grade === 'S' || g.grade === 'S+', `${s} grade must be S or better, got ${g.grade}`);
+    assert.ok(g.ratio < 1.5, `${s} must stay below S+ (ratio ${g.ratio.toFixed(2)})`);
+    assert.equal(g.grade, 'S', `${s} grade must be exactly S, got ${g.grade}`);
   }
   // eslint-disable-next-line no-console
   console.log(`  festival: grade ${garden.state.festival.finalGrade} (mean ${(garden.state.festival.meanRatio * 100).toFixed(0)}%)`);

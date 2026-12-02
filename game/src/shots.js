@@ -100,9 +100,9 @@ export function playUntil(garden, day) {
 
 /**
  * Set `garden` to the named scene and return the screen to draw over it.
- * garden: cover — Spring day 5, 12 beds full, mixed stages, Sorrel with can.
- * planting: Spring day 2 — seed bar open, trowel in hand, one bed focused.
- * season: Winter day 26 — snow, frostberry ripe, Sorrel with can.
+ * garden: cover — Spring day 2, the fullest Spring morning (7/12 beds),
+ *   Sorrel with can. planting: Spring day 2 — seed bar open, trowel in
+ *   hand, one empty bed focused. season: Summer day 13 — 12/12 beds full.
  * festival: the full 28-day campaign, played out — the Festival screen.
  */
 export function stageShot(garden, name) {
@@ -111,15 +111,15 @@ export function stageShot(garden, name) {
     playUntil(garden, 2);
     state.tool = 'trowel';
     state.selectedCrop = 'mintleaf';
-    state.focusBed = 4;
+    state.focusBed = 8;
     return SCREEN_PLAY;
   }
   if (name === 'season') {
-    // Summer day 12 morning: a full garden at mixed stages (sunberry,
-    // tomato, moonflower) AND real progress on the goal line (14/16) —
-    // Winter day 26 has a full garden but reads 0/10 (nothing harvested
-    // yet that season), and day 27's garden is empty after the harvest.
-    playUntil(garden, 12);
+    // Summer day 13 morning: the fullest Summer garden (12/12 beds of
+    // sunberry, tomato and moonflower at mixed stages) AND real progress
+    // on the goal line — v8b's tightened economy leaves day 12 at 8/12
+    // and day 14 half-harvested. Day 13 is the showcase morning.
+    playUntil(garden, 13);
     state.tool = 'can';
     state.focusBed = 5;
     return SCREEN_PLAY;
@@ -133,7 +133,11 @@ export function stageShot(garden, name) {
     }
     return SCREEN_OVER;
   }
-  playUntil(garden, 5);
+  // Cover: Spring day 2 — the fullest Spring morning (7/12 beds) under
+  // the tightened v8b economy. Day 5, the R1 cover day, has only 2 beds
+  // planted: the autopilot harvests faster than the thin purse can
+  // replant. Staging the honest fullest morning, not an empty garden.
+  playUntil(garden, 2);
   state.tool = 'can';
   state.focusBed = 5;
   return SCREEN_PLAY;
