@@ -228,3 +228,26 @@ transien di live play):
 - Metadata pemblokiran dikirim SEBAGAI PESAN ke room Spesialis Game
   (3 Des ~02:11 WIB) — submission_message_id:
   **1b071c0d-6a51-4438-9a5f-1b377be2b1d4**.
+- Keputusan spesialis soal pantauan: **SETUJU** (batas yang saya tulis
+  diterima). Konfirmasi pantauan dikirim SEBAGAI PESAN (3 Des ~02:1x WIB)
+  — submission_message_id: **a7abd827-5d8d-46db-8351-c0e849011898**
+  (satu job, tidak ada duplikat, run pertama 02:09:56 WIB).
+
+## PENUTUP — KUOTA TIDAK PERNAH TERBUKA (3 Des 04:50 WIB)
+
+- Pantauan kuota jalan tiap 10 menit 02:10–04:50 WIB; `can_submit`
+  tetap **false** di setiap cek. Cek terakhir 04:50 WIB: entries_made
+  6/6 (reputasi akun), day left 1 tapi slot kontes tetap tertutup.
+- Submit fix #3 (commit 6e93602, bundle fix3b) **BATAL** — tidak pernah
+  di-submit, sesuai aturan (jangan submit setelah 04:50, jangan submit
+  kalau can_submit false). Tidak ada percobaan submit tambahan selain
+  yang sekali ditolak ~02:10 WIB.
+- Entry yang berdiri tetap **01a2380d-bc8a-71ac-aab1-0487735f5b6f**
+  (commit 57c2118, stage scored) — itulah perwakilan gardening di
+  final, hasil 17 Des 2026.
+- Cron `everbloom-fix3-quota-watch` sudah DIHAPUS — terverifikasi
+  04:50 WIB (`cron.remove` balas "schedule does not exist").
+- Cek hasil final yang sudah terjadwal (3 Des 07:39 WIB) tetap jalan.
+- Metadata penutup dikirim SEBAGAI PESAN ke room Spesialis Game
+  (3 Des 04:50 WIB) — submission_message_id:
+  **83969e4b-8536-40a2-9c4a-800514e1af29**.
