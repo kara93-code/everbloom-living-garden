@@ -53,7 +53,24 @@
 ## CATATAN PROSES
 
 - Tambahan spesialis (3 Des 00:51 WIB, dari room Spesialis Game dfec4917-a2a1-4b4b-8286-d2dff7520b4f): wajib mencatat umpan balik kerangka selama membangun di file ini, bagian "UMPAN BALIK KERANGKA" (1)-(3) di atas. File ini dibuat SEBELUM pembangunan dimulai supaya pencatatan bisa live; perintah pembuka koordinator didahulukan dan belum diterima saat file ini dibuat.
-- Perintah pembuka koordinator: _belum diterima_.
+- Perintah pembuka R1 diterima 3 Des 00:52 WIB (pesan progres langkah 1 dikirim SEBAGAI PESAN ke spesialis, receipt 9b5e7263-3cc3-47c3-98dd-af0f18f6ea33). Pembangunan dimulai ~01:00 WIB di direktori BARU `~/workspace/makefun/everbloom-living-garden-entry/` (direktori MORROW'S tidak disentuh). Repo GitHub BARU `kara93-code/everbloom-living-garden` (publik, dibuat 3 Des ~01:1x WIB, setelah kontes buka; About website + topik `makefun` dipasang sebelum submit pertama).
+- **Keputusan desain (semua tercatat di (2) di atas):** hari tanam = hari tumbuh ke-1; pertumbuhan dinilai dari kelembapan PAGI; OVERWATERED hanya bila disiram melebihi jatah DAN tanah ≥90; disiram kurang dari jatah → tumbuh 50% + maks Quality; S mensyaratkan SEMUA sub-goal; tanaman hanya ditanam kalau bisa dipanen di musim yang sama; benih awal 3 Mintleaf + 3 Bluebell + 2 Sunberry; beli benih = klik kartu benih kosong; daily task +2 koin; alat 1–5 = trowel/can/basket/inspect/almanak; layar rencana otomatis tiap pergantian musim; layu = 2 hari kering (tidak mati) + diagnosis G7.
+- **Bug yang ketahuan sim/debug dan diperbaiki (semua diverifikasi ulang):**
+  1. §8-vs-§10 harfiah: pumpkin 2x duduk di 90–100 tiap pagi, tumbuh 0,75/hari, Autumn 46% C. Perbaiki: OVERWATERED = disiram melebihi jatah + tanah ≥90. Autumn → S+.
+  2. Autopilot menanam pumpkin hari 20 Autumn (cabang khusus tanpa cek kecukupan hari) — tidak pernah matang, mengunci 4 bed sepanjang Winter → Winter 8/10 (A). Perbaiki: semua tanaman (khusus + biasa) wajib growDays ≤ sisa hari musim. Winter → 12/10 S+.
+  3. Tes pumpkin gagal karena benih tidak dibeli dulu (stok awal tidak ada pumpkin) — tes diperbaiki (buySeed dulu), bukan gamenya.
+  4. Shot festival crash di browser: `state.day` jadi 29 setelah endDay hari 28, `forecast[28]` undefined → render crash. Perbaiki: clamp akses forecast ke hari 28 di render.js (2 tempat).
+  5. Top bar: garis goal Winter meluber keluar panel kanan. Perbaiki: goal + pace di-right-align ke x=1252; koin pindah ke x=690 (tabrakan dengan goal saat koin 4 digit).
+  6. Label "soil 90% OVERWATERED" pada bed yang disiram tepat jatah — menyesatkan juri. Perbaiki: label SOAKED bila tanah ≥90 tapi tidak melebihi jatah; OVERWATERED hanya bila benar-benar melebihi jatah.
+  7. Label seed bar tertutup ikon bunga kartu Moonflower (urutan gambar). Perbaiki: label digambar setelah kartu.
+  8. Watering can Sorrel terlalu kecil/abu-abu, tidak terbaca. Perbaiki: can biru lebih besar + spout + tetesan air (terverifikasi lewat zoom).
+  9. Shot musim Winter hari 26: goal 0/10 (belum ada panen Winter) dan hari 27 kebun kosong sesudah panen. Perbaiki: shot musim diganti Summer hari 12 (kebun penuh, 12/16 panen, 216/120 koin, pace 127%).
+  10. Indeks ramalan "tomorrow" di top bar membaca cuaca hari ini lagi. Perbaiki: indeks `forecast[min(day,27)]`.
+- **Cek lokal (semua lolos):** `node --test sim.mjs` 11/11. Kalibrasi §22: Spring 596% S+ (41/12 panen, 510/60 koin), Summer 264% S+ (25/16, 446/120), Autumn 198% S+ (12/12, 444/150, pumpkin 8/4), Winter 222% S+ (12/10, 324/100, frostberry 12/4); festival S+ mean 320%. Determinisme: `main.ts` 2 run → dossier byte-identik. Screenshot 4/4 (1280×800, masing-masing ≤256 KiB, render asli game, seed 7): 1-garden (Spring hari 5), 2-planting (hari 2), 3-season (Summer hari 12), 4-festival (S+). Gerbang §8 terverifikasi visual pada cover: 12 plot terisi tahap berbeda, Sorrel bawa watering can, kalender + ramalan cuaca, HUD berangka (koin, panen vs goal, inventory benih), tanah basah/kering terbaca.
+- **Kit check:** `makefun check --kit <kit> --repo .` → 4 passed, 1 failed (transcripts_present — wajar, bundle belum dibuat), 15 skipped. Kit level 79 vs site 93: kit baru TIDAK diunduh (sama seperti MORROW'S R1 — unduhan gagal cek keamanan; bundle/submit/check jalan dengan kit 79). Grade-local tidak dipakai untuk kontes ini (CLI mengarahkan ke `check`, sesuai catatan MORROW'S R1).
+- **Repo + commit:** `kara93-code/everbloom-living-garden`, commit `2612a0a92870e3e4bdc7ffc30ff35a5851826493` ("EVERBLOOM: THE LIVING GARDEN — 4 seasons, 12 plots, 8 crops, 1 harvest festival", push main). File ini ada di repo sebagai `submission-everbloom-01.md`.
+- **GATE SUBMIT tetap berlaku:** submit baru HANYA kalau semua cek lokal lolos DAN sebelum 05:00 WIB 3 Des; kalau verdict spesialis belum datang pukul 04:30 WIB, submit versi terbaik yang ada dan laporkan bahwa submit dilakukan tanpa verdict. Kalau tidak lolos / tidak selesai, JANGAN submit — entry R4 MORROW'S (01a237a6) tetap berdiri.
+- **Status 3 Des ~01:2x WIB:** semua cek lokal lolos; metadata dikirim ke spesialis (receipt di bawah); menunggu verdict sebelum bundle + submit.
 
 ## Receipt kirim ke spesialis
 
